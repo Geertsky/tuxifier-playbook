@@ -49,8 +49,7 @@ This makes it possible for the Tuxifier-tasks-collection to be executed at boot 
 Tuxifier-boot pauses execution just before the root file system with the installation gets mounted.
 This happens really early, within the first seconds, when you boot your server.
 
-=======
-At that point, the Tuxifier tasks collection, executed on a different control server, uses the tuxifier-runtime environment which is embedded in the initramfs to partitions the disk and installs an OS onto it.
+At that point, the Tuxifier tasks collection, initiated on a different control server, uses the tuxifier-runtime environment which is embedded in the initramfs to partitions the disk and installs an OS onto it.
 Finally, it triggers continuation of the boot process which either boots the target machine to the just installed operating system, or powers off the target machine.
 # Components and Relationships
 
