@@ -46,10 +46,11 @@ This makes it possible for the Tuxifier-tasks-collection to be executed at boot 
 
 # Tuxifier execution flow
 
-Tuxifier-boot basically pauses execution just before the root file system with the installation gets accessed.
+Tuxifier-boot pauses execution just before the root file system with the installation gets mounted.
 This happens really early, within the first seconds, when you boot your server.
 
-At that point, the Tuxifier-tasks-collection, executed on a different control server, partitions the disk and installs an OS onto it.
+=======
+At that point, the Tuxifier tasks collection, executed on a different control server, uses the tuxifier-runtime environment which is embedded in the initramfs to partitions the disk and installs an OS onto it.
 Finally, it triggers continuation of the boot process which either boots the target machine to the just installed operating system, or powers off the target machine.
 # Components and Relationships
 
@@ -190,7 +191,7 @@ flowchart TB
 
         DT -->|"mounts"| TPTITLE
         SSHD -->|"enables remote task execution"| EXEC
-        EXEC -->|"uses Python and installation tools"| TPTITLE
+        EXEC -->|"uses python-nest and installation tools embedden in the initramfs"| TPTITLE
         TPTITLE --- PY
         PY --- DISK
         DISK --- PKG
