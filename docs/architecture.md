@@ -38,6 +38,7 @@ For the Tuxifier-runtime, a [conda Python environment](https://docs.conda.io/pro
 - Python
 - Basic Linux tools
 - Partitioning tools
+- Package installation and download tools
 
 ## Tuxifier-boot
 
@@ -182,16 +183,14 @@ flowchart TB
 
         subgraph TPENV["python-nest&nbsp;(<i>tuxifier&#8209;runtime</i>)"]
           direction TB
-          TPTITLE["python-nest"]:::tuxpy
-          PY["Python runtime"]:::runtime
+          PY["Python runtime"]:::tuxpy
           DISK["Disk and filesystem tools"]:::runtime
           PKG["Package installation and download tools"]:::runtime
         end
 
-        DT -->|"mounts"| TPTITLE
+        DT -->|"mounts"| TPENV
         SSHD -->|"enables remote task execution"| EXEC
-        EXEC -->|"uses python-nest and installation tools embedden in the initramfs"| TPTITLE
-        TPTITLE --- PY
+        EXEC -->|"uses python-nest and installation tools embedden in the initramfs"| TPENV
         PY --- DISK
         DISK --- PKG
       end
