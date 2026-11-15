@@ -11,6 +11,16 @@ Tuxifier is made up of different projects. These projects are:
 
 - [Tuxifier-boot](https://github.com/Geertsky/dracut-incubator)
 
+## This document
+
+This documentation is a high-level architectural document. Because of this the names used are an abstraction layer above the actual implementation.
+Because of this I have below a table showing the names in this document and their corresponding names in the tuxifier implementation:
+
+| Architecture name | Implementation name|Comment|
+|-------------------|---------------------|------|
+|Tuxifier tasks collection|[tuxifier](https://github.com/Geertsky/tuxifier)|The `tuxifier tasks collection` is implemented in the tuxifier collection. It contains the tasks and the modules required to fulfill these tasks|
+|Tuxifier-runtime|[python-nest](https://github.com/Geertsky/python-nest)|As the runtime environment is basically a python environment, the `Tuxifier runtime environment` is implemented with the `python-nest` conda environment. This conda environment contains all the python requirements to be able to perform the tasks of the `tuxifier` collection.| 
+|Tuxifier boot|[dracut-incubator](https://github.com/Geertsky/dracut-incubator)|The `tuxifier boot` is implemented using a dracut module. This dracut module ensures the `Tuxifier runtime environment`, or `python-nest` conda environment is included in the initial ramdisk. among other things.(See: [Tuxifier boot](#tuxifier-boot)).|
 ## Tuxifier-playbook
 
 The tuxifier-playbook is just a simple playbook that imports the `ansible_tuxifier` role of the Tuxifier-tasks-collection.
