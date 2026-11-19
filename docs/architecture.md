@@ -14,13 +14,13 @@ Tuxifier is made up of different projects. These projects are:
 ## This document
 
 This documentation is a high-level architectural document. Because of this the names used are an abstraction layer above the actual implementation.
-Because of this I have below a table showing the names in this document and their corresponding names in the tuxifier implementation:
+The table below shows the names in this document and their corresponding names in the tuxifier implementation:
 
 | Architecture name | Implementation name|Comment|
 |-------------------|---------------------|------|
-|Tuxifier tasks collection|[tuxifier](https://github.com/Geertsky/tuxifier)|The `tuxifier tasks collection` is implemented in the tuxifier collection. It contains the tasks and the modules required to fulfill these tasks|
-|Tuxifier-runtime|[python-nest](https://github.com/Geertsky/python-nest)|As the runtime environment is basically a python environment, the `Tuxifier runtime environment` is implemented with the `python-nest` conda environment. This conda environment contains all the python requirements to be able to perform the tasks of the `tuxifier` collection.| 
-|Tuxifier boot|[dracut-incubator](https://github.com/Geertsky/dracut-incubator)|The `tuxifier boot` is implemented using a dracut module. This dracut module ensures the `Tuxifier runtime environment`, or `python-nest` conda environment is included in the initial ramdisk. among other things.(See: [Tuxifier boot](#tuxifier-boot)).|
+|Tuxifier-tasks-collection|[tuxifier](https://github.com/Geertsky/tuxifier)|The `tuxifier-tasks-collection` is implemented in the tuxifier collection. It contains the tasks and the modules required to fulfill these tasks|
+|Tuxifier-runtime|[python-nest](https://github.com/Geertsky/python-nest)|As the runtime environment is basically a python environment, the `Tuxifier runtime environment` is implemented with the `python-nest` conda environment. This conda environment contains all the python requirements to be able to perform the tasks of the `tuxifier` collection.|
+|Tuxifier-boot|[dracut-incubator](https://github.com/Geertsky/dracut-incubator)|The `tuxifier-boot` is implemented as a dracut module. This dracut module ensures the `Tuxifier-runtime` environment, or `python-nest` conda environment, is included in the initial ram disk among other things.(See: [Tuxifier boot](#tuxifier-boot)).|
 ## Tuxifier-playbook
 
 The tuxifier-playbook is just a simple playbook that imports the `ansible_tuxifier` role of the Tuxifier-tasks-collection.
@@ -42,19 +42,23 @@ For the Tuxifier-runtime, a [conda Python environment](https://docs.conda.io/pro
 
 ## Tuxifier-boot
 
-Tuxifier-boot creates a boot environment with an ssh server and with the Tuxifier-runtime environment included.
-This makes it possible for the Tuxifier-tasks-collection to be executed at boot time.
+Tuxifier-boot creates a boot environment with an ssh server and with the Tuxifier-runtime environment included.<br>
+This makes it possible for the Tuxifier-tasks-collection to be executed at boot time.<br>
+It pauses the execution flow of the initial ram disk just before the root file system would be mounted. This ensures the tuxifier-tasks-collection can execute its tasks before the root file system is expected to be ready.<br>
 
 # Tuxifier execution flow
 
 Tuxifier-boot pauses execution just before the root file system with the installation gets mounted.
 This happens really early, within the first seconds, when you boot your server.
 
-At that point, the Tuxifier tasks collection, initiated on a different control server, uses the tuxifier-runtime environment which is embedded in the initramfs to partitions the disk and installs an OS onto it.
+At that point, the Tuxifier-tasks-collection, initiated on a different control server, uses the tuxifier-runtime environment which is embedded in the initial ram disk to partition the disk and install an OS onto it.
 Finally, it triggers continuation of the boot process which either boots the target machine to the just installed operating system, or powers off the target machine.
+
 # Components and Relationships
 
 ## Preparation
+
+Below the graphical representation of how <b>tuxifier-runtime</b> is implemented by <b>python-nest</b>, and how <b>tuxifier-boot</b> is implemented by <b>dracut-incubator</b>.
 ```mermaid
 ---
 title:
@@ -96,6 +100,7 @@ flowchart TB
       DRACUT["dracut"]:::support
       INIT["Customized initramfs"]:::custinitramfs
 
+      DTBUILD -->|"<i>depends on</i>"| SSHDBUILD
       DTBUILD -->|"module used by"| DRACUT
       SSHDBUILD -->|"module used by"| DRACUT
       DRACUT -->|"generates"| INIT
@@ -146,11 +151,16 @@ flowchart TB
   subgraph INSTALL["INSTALLATION"]
     direction TB
 
-    INIT["Customized initramfs"]:::custinitramfs --> BOOTREQ
-    KERNEL["Linux kernel"]:::artifact
-    BOOTREQ[" installation-environment boot prerequisites"]:::note
+    subgraph BOOTIN[" "]
+      direction LR
+      INIT["Customized initramfs"]:::custinitramfs
+      KERNEL["Linux kernel"]:::artifact
+    end
+    BOOTREQ["Target installation-environment boot prerequisites"]:::note
+    INIT --> BOOTREQ
     KERNEL --> BOOTREQ
     BOOTREQ-.->|<i>PXE/iPXE/ISO/BMC</i>| IR
+
   %% ==================== SHARED DISTRIBUTION REPOSITORY ====================
   RPMREPO["Distribution RPM repository<br/><br/><i>provides package metadata to resolver</i>"]:::repo
   RPMREPO -.-> RES
@@ -190,12 +200,12 @@ flowchart TB
 
         DT -->|"mounts"| TPENV
         SSHD -->|"enables remote task execution"| EXEC
-        EXEC -->|"uses python-nest and installation tools embedden in the initramfs"| TPENV
+        EXEC -->|"uses python-nest and installation tools embedded in the initramfs"| TPENV
         PY --- DISK
         DISK --- PKG
       end
 
-      OS["Installed operating system"]:::artifact
+      OS["OS root file system"]:::artifact
       DEC{"continue_install + kernel check"}:::decision
       CONT["<b>Continue boot into installed OS</b><br/>continue_install = true AND<br/>installed kernel = running kernel"]:::outcome
       OFF["<b>Power off</b><br/>continue_install = false OR kernel mismatch<br/>installed kernel may differ when false"]:::outcome
@@ -213,8 +223,7 @@ flowchart TB
   %% ==================== INVISIBLE POSITIONING ONLY ====================
   %% Shared upstream anchor encourages initramfs and kernel onto the same row.
   %% No invisible edge between them: that would impose a vertical ordering.
-  HV ~~~ INIT
-  HV ~~~ KERNEL
+  HV ~~~ BOOTIN
   %% Encourage the repository to sit one row below the boot inputs.
   PLAY ~~~ RPMREPO
 
@@ -241,10 +250,10 @@ flowchart TB
   classDef installKey fill:#F4F5F6,stroke:#7A858A,color:#173238
   classDef custinitramfs fill:#E8ECEE,stroke:#FFFD00,stroke-width:5pt
 
+  style BOOTIN fill:none,stroke:none
   style INSTALL fill:#FAFBFB,stroke:#7A858A,stroke-width:2px
   style CTRL fill:#FFFFFF,stroke:#8B9A9E,stroke-width:2px
   style TARGET fill:#FFFFFF,stroke:#8B9A9E,stroke-width:2px
   style IR fill:#F5F8F8,stroke:#91A6AA,stroke-width:2px
   style TPENV fill:#F0FAF8,stroke:#63A39D,stroke-width:2px
 ```
-
