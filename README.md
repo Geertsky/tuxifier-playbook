@@ -88,8 +88,8 @@ To install the `tuxifier` collection, issue the following `ansible-galaxy` comma
 ansible-galaxy collection install git+https://github.com/Geertsky/tuxifier.git
 ```
 
-The collection needs the role [linux-system-roles.storage](https://github.com/linux-system-roles/storage) to create the storage layout. It is a role and not a collection, so it is installed separately, from its `main` branch and not from the latest release (1.22.1), which lacks what `tuxifier` needs:
-The tuxifier collection contains an `ansible-galaxy requirements.yml` file. This can be use to install the `linux-system-roles.storage` role:
+The collection needs release 1.23.0 or newer of the role [linux-system-roles.storage](https://github.com/linux-system-roles/storage) to create the storage layout.
+The tuxifier collection contains an `ansible-galaxy` `requirements.yml` file. This can be used to install the `linux-system-roles.storage` role:
 ```sh
 ansible-galaxy install -r ~/.ansible/collections/ansible_collections/geertsky/tuxifier/requirements.yml
 ```
