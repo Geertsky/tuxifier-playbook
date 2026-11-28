@@ -8,3 +8,4 @@ mermaid-filter.err
 inventory/host_vars/installer*
 .tox/
 .ansible/
+TODO.md
