@@ -11,6 +11,17 @@
         PATH: "/local/conda/envs/python-nest/sbin:/local/conda/envs/python-nest/bin:{{ ansible_facts['env']['PATH'] | default('/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin') }}"
         CONDA_PREFIX: "/local/conda/envs/python-nest"
 
+    # The initramfs answers SSH until the pivot, with its marker /tmp/ansible-finished; the installed system has a fresh /tmp.
+    - name: Wait for the pivot to the installed system
+      when: ansible_tuxifier__continue_install | default(false) | bool
+      ansible.builtin.raw: test ! -e /tmp/ansible-finished
+      register: __pivoted
+      until: (__pivoted.rc | default(1)) == 0
+      retries: 120
+      delay: 5
+      changed_when: false
+      ignore_unreachable: true
+
     - name: "Wait for the boot up to finish"
       ansible.builtin.wait_for_connection:
         delay: 5
