@@ -66,7 +66,7 @@ The ssh private and public key required to access these initramfs images are ava
 
 ### Creation of a virtual machine
 
-Define a new virtual machine using virt-manager. An existing virtual machine can be used as well, but the disk will be destroyed.
+Define a new virtual machine using virt-manager. An existing virtual machine can be used as well, but its disk has to be wiped or add `-e ansible_tuxifier__reinstall=true -e ansible_tuxifier__safe_mode=false`, see [Options of the playbook](#options-of-the-playbook).
 
 In the `hardware details` of the virtual machine choose `Boot options` and enable the **Direct kernel boot** option.<br>
 For the `kernel path:` and `Initrd path:` choose either of the three combinations of initramfs images and vmlinuz images. _But obviously of the same version._
@@ -118,7 +118,25 @@ cd ../../
 ansible-playbook -l installer9-bios playbook.yml
 ```
 > [!WARNING]
-> This playbook will destroy the installation disk without further warning!
+> This playbook installs on an empty disk without further warning! With `ansible_tuxifier__safe_mode=false` it also destroys existing data.
+
+### Options of the playbook
+
+The following variables can be set on the command line with `-e`:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ansible_tuxifier__safe_mode` | `true` | Nothing is destroyed and nothing is written to an existing install. Disks without any signature are still installed. When the disks hold anything that is not part of the layout, the run stops. Set it to `false` to install on a used disk or an existing layout; whatever does not match the layout is removed. Can only be overridden with `-e`, not in the host variables. |
+| `ansible_tuxifier__reinstall` | `false` | Wipe all installation disks and install again. Needs `ansible_tuxifier__safe_mode=false`. |
+| `ansible_tuxifier__continue_install` | `false` | When `false` the machine is powered off after the install; disable **Direct kernel boot** to start the installed system. When `true` the boot continues into the installed system and the playbook imports the tasks from `continue_install.yml` which currently installs a demo website. This needs the kernel version of the initramfs in the installed system, which is only selected during the install: for a disk installed with `false`, install again using `ansible_tuxifier__reinstall`. Can also be set in the host variables. |
+
+For example, to wipe the disk of an earlier installation and install again:
+
+```sh
+ansible-playbook -l installer9-bios playbook.yml -e ansible_tuxifier__reinstall=true -e ansible_tuxifier__safe_mode=false
+```
+
+See the [role README](https://github.com/Geertsky/tuxifier/blob/main/roles/ansible_tuxifier/README.md#ansible_tuxifier__safe_mode) of the collection for the details.
 
 ## Testing
 
