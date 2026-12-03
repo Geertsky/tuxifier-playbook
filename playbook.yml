@@ -1,5 +1,18 @@
 ---
-
+# Example playbook for tuxifier
+# Some arguments (set to their defaults) typically set on the command line using the -e argument:
+#   ansible_tuxifier__safe_mode=true
+#     Safe mode. The storage role runs with storage_safe_mode, so the run stops when the disks of ansible_tuxifier__installdisk
+#     hold partitions, volume groups or filesystems that are not part of the layout.
+#     On a layout that exists already the role only reports how far the install in /tuxifier-sysroot is, and writes nothing to it.
+#     When none of the disks has a signature, the layout is created and the system is installed, whatever the value.
+#   ansible_tuxifier__reinstall=false
+#       - Wipe the signatures of all disks in ansible_tuxifier__installdisk before the storage layout is created.
+#   ansible_tuxifier__continue_install=false
+#     Whether dracut continues its normal boot flow after the minimal installation.
+#     When false, the machine is powered off so the administrator can detach the initramfs.
+#     When true, the installed system must provide the same kernel version as the running initramfs.
+#
 - name: Tuxifier
   hosts: installer
   gather_facts: false
