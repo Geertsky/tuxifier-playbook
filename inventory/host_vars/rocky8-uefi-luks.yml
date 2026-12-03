@@ -11,7 +11,7 @@ ansible_tuxifier__installdistribution:
 ansible_tuxifier__root_authorized_keys:
   - 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOm4c78woS/1JU/A+jeAuKjuThZSH7qUbzuS+ldogq2v geert@clt-mgt05'
 
-ansible_tuxifier__strict_selinux: true # Touches /.autorelabel
+ansible_tuxifier__strict_selinux: true # Relabel the installed system at the end of the install
 
 ansible_tuxifier__continue_install: false # When true, then it needs current kernel version == installed kernel version. This is forced by tuxifier.
 
