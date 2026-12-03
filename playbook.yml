@@ -30,6 +30,13 @@
     - name: Gather facts for first time
       ansible.builtin.setup:
 
+    # The at job of the role touches the file after dnf has installed python3.12, which can answer a ping before dnf has finished.
+    - name: Wait for the python3.12 install of version 8
+      when: (ansible_tuxifier__continue_install | default(false) | bool) and ansible_facts['distribution_major_version'] == '8'
+      ansible.builtin.wait_for:
+        path: /tmp/python_install_done
+        timeout: 600
+
     - name: Continue install
       when: ansible_tuxifier__continue_install | default(false) | bool
       ansible.builtin.include_tasks:
