@@ -9,3 +9,4 @@ inventory/host_vars/installer*
 .tox/
 .ansible/
 TODO.md
+pocket/
